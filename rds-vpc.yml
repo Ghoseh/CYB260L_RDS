@@ -1,0 +1,93 @@
+# Description of what this change includes
+# Revision number
+# Date
+
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: Creates a VPC with three subnets across three Availability Zones.
+
+# Allows the student to enter their ECPI student ID during deployment.
+Parameters:
+  StudentID:
+    Type: String
+    Description: Enter your unique ECPI student ID.
+    MinLength: 1
+
+# Defines the AWS resources that will be created.
+Resources:
+
+  # Creates the main virtual network with its own IP address range.
+  StudentVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub 'VPC-${StudentID}'
+
+  # Creates the first subnet in the first Availability Zone.
+  Subnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: !Sub 'Subnet1-${StudentID}'
+
+  # Creates the second subnet in a different Availability Zone.
+  Subnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: !Sub 'Subnet2-${StudentID}'
+
+  # Creates the third subnet in another Availability Zone.
+  Subnet3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.3.0/24
+      AvailabilityZone: !Select [2, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: !Sub 'Subnet3-${StudentID}'
+  RdsInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      VPCSecurityGroups:
+        - <SECURITY-GROUP-ID>
+      AllocatedStorage: '5'
+      DBInstanceClass: db.t3.micro
+      DBInstanceIdentifier: playground-db
+      Engine: MySQL
+      MasterUsername: Admin
+      MasterUserPassword: CloudAcademy123!
+# Displays information about the resources after deployment.
+Outputs:
+  VPCID:
+    Description: The ID of the newly created VPC.
+    Value: !Ref StudentVPC
+
+  VPCName:
+    Description: The name of the VPC.
+    Value: !Sub 'VPC-${StudentID}'
+
+  Subnet1ID:
+    Description: The ID of the first subnet.
+    Value: !Ref Subnet1
+
+  Subnet2ID:
+    Description: The ID of the second subnet.
+    Value: !Ref Subnet2
+
+  Subnet3ID:
+    Description: The ID of the third subnet.
+    Value: !Ref Subnet3
